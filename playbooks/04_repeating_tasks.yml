@@ -1,0 +1,72 @@
+---
+- name: Install packages for app servers
+  hosts: app
+  become: true
+
+  tasks:
+    - name: Install basic tools on app servers
+      ansible.builtin.apt:
+        name: "{{ app_packages }}"
+        state: present
+        update_cache: true
+
+- name: Install packages for database servers
+  hosts: db
+  become: true
+
+  tasks:
+    - name: Install database tools on db servers
+      ansible.builtin.apt:
+        name: "{{ db_packages }}"
+        state: present
+        update_cache: true
+
+- name: Manage users and files on all hosts
+  hosts: all
+  become: true
+
+  vars:
+    local_users:
+      - name: devuser
+        shell: /bin/bash
+        state: present
+      - name: testuser
+        shell: /bin/bash
+        state: present
+      - name: olduser
+        shell: /bin/bash
+        state: absent
+
+    managed_paths:
+      - path: /opt/appdata
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      - path: /opt/logs
+        state: directory
+        owner: root
+        group: root
+        mode: "0750"
+      - path: /tmp/ansible-testfile
+        state: file
+        owner: root
+        group: root
+        mode: "0644"
+
+  tasks:
+    - name: Manage local users
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        shell: "{{ item.shell }}"
+        state: "{{ item.state }}"
+      loop: "{{ local_users }}"
+
+    - name: Manage directories and files
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: "{{ item.state }}"
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+        mode: "{{ item.mode }}"
+      loop: "{{ managed_paths }}"

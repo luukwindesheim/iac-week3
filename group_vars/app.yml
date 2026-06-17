@@ -1,0 +1,3 @@
+---
+package_name: chrony
+service_name: chrony

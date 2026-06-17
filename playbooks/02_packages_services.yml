@@ -1,0 +1,21 @@
+---
+- name: Install and start chrony on app servers
+  hosts: app
+  become: true
+
+  tasks:
+    - name: Install chrony package
+      ansible.builtin.apt:
+        name: chrony
+        state: present
+        update_cache: true
+      tags:
+        - packages
+
+    - name: Start and enable chrony service
+      ansible.builtin.service:
+        name: chrony
+        state: started
+        enabled: true
+      tags:
+        - services
